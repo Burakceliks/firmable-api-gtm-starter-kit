@@ -5,6 +5,7 @@ limit is not sent. This is a safeguard in this code only: the Firmable API does 
 """
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from .errors import BudgetExceededError
@@ -13,8 +14,8 @@ from .pricing import FRACTIONAL_CATEGORIES, ROUNDING_ALLOWANCE, round4
 
 class CreditBudget:
     def __init__(self, limit: float | None) -> None:
-        if limit is not None and limit < 0:
-            raise ValueError("credit limit must be zero or more")
+        if limit is not None and (not math.isfinite(limit) or limit < 0):
+            raise ValueError("credit limit must be a finite number that is zero or more")
         self.limit = limit
         self.reserved = 0.0           # reservations currently held (sent or uncertain requests)
         self.published = 0.0          # published estimate of everything sent

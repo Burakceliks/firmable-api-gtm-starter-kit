@@ -10,6 +10,7 @@ Exit codes: 0 finished; 2 bad arguments, input or configuration; 3 the run stopp
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import sys
 from pathlib import Path
@@ -40,10 +41,10 @@ def main(recipe: Recipe, argv: list[str] | None = None) -> int:
         rows = recipe.read_input(Path(args.input))
         if args.live and args.max_credits is None:
             raise ConfigError("--live needs --max-credits, the most credits this run may reserve.")
-        if args.max_credits is not None and args.max_credits < 0:
-            raise ConfigError("--max-credits must be zero or more.")
-        if args.timeout <= 0:
-            raise ConfigError("--timeout must be positive.")
+        if args.max_credits is not None and (not math.isfinite(args.max_credits) or args.max_credits < 0):
+            raise ConfigError("--max-credits must be a finite number that is zero or more.")
+        if not math.isfinite(args.timeout) or args.timeout <= 0:
+            raise ConfigError("--timeout must be a finite positive number.")
     except (ConfigError, InputError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
